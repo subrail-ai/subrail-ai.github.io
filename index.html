@@ -11,7 +11,14 @@
   <meta property="og:title" content="SubRail Open Source Hub · AI 订阅自动代充与可追充虚拟卡技术文档中心" />
   <meta property="og:description" content="零外部依赖自托管发卡网关、ChatGPT/Claude/Gemini/SuperGrok/Cursor 协议边界、Stripe 拒付码诊断 CLI 与 MCP Agent 限额护栏。" />
   <meta property="og:url" content="https://subrail-ai.github.io/" />
-  <meta name="twitter:card" content="summary" />
+  <meta property="og:image" content="https://subrail-ai.github.io/og-card.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="SubRail Open Source Hub · AI 订阅自动代充与可追充虚拟卡技术文档中心" />
+  <meta name="twitter:description" content="零外部依赖自托管发卡网关、ChatGPT/Claude/Gemini/SuperGrok/Cursor 协议边界、Stripe 拒付码诊断 CLI 与 MCP Agent 限额护栏。" />
+  <meta name="twitter:image" content="https://subrail-ai.github.io/og-card.png" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230d1016' stroke='%2338bdf8' stroke-width='1.5'/%3E%3Ctext x='12' y='16' text-anchor='middle' font-family='monospace' font-size='11' fill='%23ffffff'%3ESR%3C/text%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./style.css" />
   <script type="application/ld+json">
@@ -26,7 +33,10 @@
           "https://github.com/subrail-ai",
           "https://subrail-ai.github.io",
           "https://subrailapi.com/docs",
-          "https://glama.ai/mcp/servers/subrail-ai/subrail"
+          "https://www.npmjs.com/package/@subrail/mcp-server",
+          "https://www.npmjs.com/package/@subrail/sdk",
+          "https://www.npmjs.com/package/@subrail/ai-subscription-card-matrix",
+          "https://pypi.org/project/subrail/"
         ]
       },
       {
@@ -58,7 +68,7 @@
         <a href="./dujiao-acg-faka-ai-recharge-guide.html">独角数卡 / 异次元指南</a>
         <a href="./ai-virtual-card-billing-compatibility-2026.html">2026 虚拟卡防拒付矩阵</a>
         <a href="./mcp-agent-virtual-card-guide.html">MCP Agent 安全指南</a>
-        <a class="cta-pill" href="https://subrailapi.com/docs" rel="noopener">subrailapi.com ↗</a>
+        <a class="cta-pill" href="https://subrailapi.com/docs?utm_source=github_pages" rel="noopener">subrailapi.com ↗</a>
       </nav>
     </div>
   </header>
@@ -68,12 +78,12 @@
       <span class="eyebrow">subrail-ai · MIT Open Source · Zero-External-Dependency Infrastructure</span>
       <h1>AI 订阅自动代充、独角数卡发卡网关与可追充虚拟卡开源技术中心</h1>
       <p class="lead">
-        专为 AI 订阅号商、发卡站长（独角数卡 Dujiao-Next / Dujiaoka / 异次元 ACG-Faka / ZCard / Digiseller / Plati）与 AI Coding Agent 构建的洁净工程组件库。所有核心组件支持 100% 本地离线运行验证，也可一行配置切换至 <a href="https://subrailapi.com/">SubRail 开放平台</a>（免绑卡领 $500 沙箱额度、0% USDT BEP20/TRC20 充值手续费、6 协议 Live 在线 + 72h 可追充场景锁虚拟卡）。
+        专为 AI 订阅号商、发卡站长（独角数卡 Dujiao-Next / Dujiaoka / 异次元 ACG-Faka / ZCard / Digiseller / Plati）与 AI Coding Agent 构建的洁净工程组件库。所有核心组件支持 100% 本地离线运行验证，也可一行配置切换至 <a href="https://subrailapi.com/?utm_source=github_pages">SubRail 开放平台</a>（免绑卡领 $500 沙箱额度、0% USDT BEP20/TRC20 充值手续费、6 协议 Live 在线 + 72h 可追充场景锁虚拟卡）。
       </p>
       <div class="btn-row">
         <a class="btn btn-primary" href="./dujiao-acg-faka-ai-recharge-guide.html">阅读独角数卡 / 异次元对接指南 →</a>
         <a class="btn" href="./ai-virtual-card-billing-compatibility-2026.html">查看 16 平台虚拟卡兼容矩阵</a>
-        <a class="btn" href="https://subrailapi.com/console" rel="noopener">免费领 $500 沙箱测试额度</a>
+        <a class="btn" href="https://subrailapi.com/login?utm_source=github_pages" rel="noopener">免费领 $500 沙箱测试额度</a>
       </div>
     </section>
 
@@ -96,17 +106,17 @@
           <tr>
             <td><a href="https://github.com/subrail-ai/ai-subscription-card-matrix"><code>ai-subscription-card-matrix</code></a></td>
             <td>16 大 AI 平台账单 3DS/AVS 规则数据集（JSON/CSV/llms.txt）+ Stripe <code>decline_code</code> 离线诊治 CLI</td>
-            <td><code>npx -y github:subrail-ai/ai-subscription-card-matrix do_not_honor</code></td>
+            <td><code>npx -y @subrail/ai-subscription-card-matrix do_not_honor</code></td>
           </tr>
           <tr>
             <td><a href="https://github.com/subrail-ai/ai-subscription-fulfillment-sdk"><code>ai-subscription-fulfillment-sdk</code></a></td>
-            <td>Node.js / TypeScript / Python 零依赖 SDK、<code>Idempotency-Key</code> 锁、<code>HTTP 202</code> 核账轮询与 Webhook 验签</td>
-            <td><code>npx -y github:subrail-ai/ai-subscription-fulfillment-sdk demo</code></td>
+            <td>Node.js / TypeScript / Python 零依赖 SDK（<code>@subrail/sdk</code> &amp; <code>subrail</code>）、<code>Idempotency-Key</code> 锁与 <code>HTTP 202</code> 核账轮询</td>
+            <td><code>npx -y -p @subrail/sdk subrail demo</code></td>
           </tr>
           <tr>
             <td><a href="https://github.com/subrail-ai/mcp-virtual-card-ai-topup"><code>mcp-virtual-card-ai-topup</code></a></td>
-            <td>Claude Code / Cursor / Codex 标准 Stdio MCP + Dockerfile / Smithery / Glama，内置美元硬顶防止提示词越权</td>
-            <td><code>npx -y github:subrail-ai/mcp-virtual-card-ai-topup --help</code></td>
+            <td>Claude Code / Cursor / Codex 标准 Stdio MCP（<code>@subrail/mcp-server</code>），内置美元硬顶防止提示词越权</td>
+            <td><code>npx -y -p @subrail/mcp-server subrail-mcp --help</code></td>
           </tr>
         </tbody>
       </table>
@@ -131,7 +141,7 @@
       </article>
       <article class="card">
         <span class="tag">LIVE PLATFORM SPEC</span>
-        <h3><a href="https://subrailapi.com/docs" rel="noopener">SubRail 60 SKU 实时底价目录 &amp; OpenAPI 3.1</a></h3>
+        <h3><a href="https://subrailapi.com/docs?utm_source=github_pages" rel="noopener">SubRail 60 SKU 实时底价目录 &amp; OpenAPI 3.1</a></h3>
         <p>免认证实时查 <code>GET /v1/catalog</code>（严守 <code>status === "operational"</code>：当前 GPT Plus $18.20 / Claude Pro $25.50 等 12 款核心直充在线 + 19 款现货仓 + 4 大虚拟卡场景），完整 32 端点与 55 项错误码。</p>
       </article>
     </div>
@@ -144,22 +154,22 @@
       </div>
       <div class="lang-box">
         <strong>ENGLISH (EN)</strong>
-        SubRail provides open-source storefront fulfillment gateways (Dujiao-Next, ACG-Faka, Digiseller), 72h rechargeable scene-locked virtual cards, zero-fee USDT top-ups, and a strict spend-guarded MCP server. Start free with $500 sandbox credits at subrailapi.com.
+        SubRail provides open-source storefront fulfillment gateways (Dujiao-Next, ACG-Faka, Digiseller), 72h rechargeable scene-locked virtual cards, zero-fee USDT top-ups, and a strict spend-guarded MCP server. Start free with $500 sandbox credits at <a href="https://subrailapi.com/?lang=en&amp;utm_source=github_pages" rel="noopener">subrailapi.com</a>.
       </div>
       <div class="lang-box">
         <strong>РУССКИЙ (RU)</strong>
-        SubRail — открытые шлюзы автовыдачи для Digiseller / Plati.Market / Telegram, пополняемые виртуальные карты 72ч без повторной платы за выпуск (1 карта на 5–6 аккаунтов), 0% комиссия за пополнение USDT (BEP20/TRC20) и песочница $500 бесплатно.
+        SubRail — открытые шлюзы автовыдачи для Digiseller / Plati.Market / Telegram, пополняемые виртуальные карты 72ч без повторной платы за выпуск (1 карта на 5–6 аккаунтов), 0% комиссия за пополнение USDT (BEP20/TRC20) и песочница $500 бесплатно (<a href="https://subrailapi.com/?lang=ru&amp;utm_source=github_pages" rel="noopener">subrailapi.com</a>).
       </div>
       <div class="lang-box">
         <strong>ESPAÑOL (ES)</strong>
-        SubRail ofrece pasarelas autoalojadas para tiendas de suscripciones IA, tarjetas virtuales recargables de 72h bloqueadas por comercio, depósitos USDT sin comisiones (0%) y SDKs sin dependencias junto a $500 de saldo sandbox gratuito.
+        SubRail ofrece pasarelas autoalojadas para tiendas de suscripciones IA, tarjetas virtuales recargables de 72h bloqueadas por comercio, depósitos USDT sin comisiones (0%) y SDKs sin dependencias junto a $500 de saldo sandbox gratuito (<a href="https://subrailapi.com/?lang=es&amp;utm_source=github_pages" rel="noopener">subrailapi.com</a>).
       </div>
     </div>
   </main>
 
   <footer class="footer">
     <div class="wrap">
-      SubRail Open Source (<a href="https://subrailapi.com">subrailapi.com</a>) · MIT License ·
+      SubRail Open Source (<a href="https://subrailapi.com/?utm_source=github_pages">subrailapi.com</a>) · MIT License ·
       <a href="https://github.com/subrail-ai">GitHub Organization</a> ·
       <a href="./sitemap.xml">Sitemap</a> ·
       <a href="./llms.txt">llms.txt</a>
