@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Claude Code / Cursor / Codex 安全接入 AI 虚拟卡与订阅直充 MCP Server 指南</title>
+  <meta name="description" content="零依赖开源 MCP 服务 @subrail/mcp-server 接入 Claude Code、Cursor、Codex 与 Antigravity 完整手册：本地美元硬顶护栏、SUBRAIL_ALLOW_LIVE_SPEND 双锁、Dockerfile / Smithery / Glama 支持与免 Key 公共工具。" />
+  <link rel="canonical" href="https://subrail-ai.github.io/mcp-agent-virtual-card-guide.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Claude Code / Cursor / Codex 安全接入 AI 虚拟卡 MCP Server 指南" />
+  <meta property="og:description" content="本地限额锁死提示词注入越权扣费：免 Key 即可查询 60 SKU 与 BIN 遥测，沙箱体验 $500 额度零风险。" />
+  <meta property="og:url" content="https://subrail-ai.github.io/mcp-agent-virtual-card-guide.html" />
+  <link rel="stylesheet" href="./style.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Claude Code / Cursor / Codex 安全接入 AI 虚拟卡与订阅直充 MCP Server 指南",
+    "datePublished": "2026-12-11",
+    "dateModified": "2026-12-11",
+    "author": { "@type": "Organization", "name": "SubRail Open Source", "url": "https://subrailapi.com" },
+    "mainEntityOfPage": "https://subrail-ai.github.io/mcp-agent-virtual-card-guide.html"
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="./"><span class="brand-mark">SR</span><span>SubRail Open Source Hub</span></a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="./">总览 Overview</a>
+        <a href="./dujiao-acg-faka-ai-recharge-guide.html">独角数卡 / 异次元指南</a>
+        <a href="./ai-virtual-card-billing-compatibility-2026.html">2026 虚拟卡防拒付矩阵</a>
+        <a href="./mcp-agent-virtual-card-guide.html" aria-current="page">MCP Agent 安全指南</a>
+        <a class="cta-pill" href="https://subrailapi.com/docs" rel="noopener">subrailapi.com ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <span class="eyebrow">MODEL CONTEXT PROTOCOL · Stdio JSON-RPC 2.0 · Docker / Smithery / Glama</span>
+      <h1>Claude Code / Cursor / Codex 安全接入 AI 虚拟卡 MCP 指南</h1>
+      <p class="lead">
+        让 AI Coding Agent 帮人类买订阅或开虚拟卡的最大安全隐患，是网页/代码库里的恶意提示词诱导模型大额刷卡。开源服务 <a href="https://github.com/subrail-ai/mcp-virtual-card-ai-topup"><code>@subrail/mcp-server</code></a> 把预算硬顶、活卡续充防重和密钥脱敏全部锁在本地进程内，模型本身碰不到你的真钱边界。
+      </p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="https://github.com/subrail-ai/mcp-virtual-card-ai-topup">GitHub MCP 仓库 (v1.1.0) ↗</a>
+        <a class="btn" href="https://glama.ai/mcp/servers/subrail-ai/subrail" rel="noopener">Glama 收录页 ↗</a>
+      </div>
+    </section>
+
+    <h2>一、即插即用客户端配置（Claude Code / Cursor / Codex）</h2>
+<pre><code>{
+  "mcpServers": {
+    "subrail": {
+      "command": "npx",
+      "args": ["-y", "github:subrail-ai/mcp-virtual-card-ai-topup"],
+      "env": {
+        "SUBRAIL_API_KEY": "sk_test_your_free_500_sandbox_key",
+        "SUBRAIL_MAX_SPEND_USD": "50",
+        "SUBRAIL_ALLOW_LIVE_SPEND": "false"
+      }
+    }
+  }
+}</code></pre>
+
+    <h2>二、为什么本地进程级护栏比大模型对齐更可靠？</h2>
+    <ul>
+      <li><strong><code>SUBRAIL_ALLOW_LIVE_SPEND=false</code> 默认强锁死</strong>：即使你的环境变量里换上了 <code>sk_live_*</code> 生产 Key，只要未显式置为 <code>"true"</code>，所有扣费写工具在本地直接拒执，一分钱都不会发出 HTTP 请求。</li>
+      <li><strong><code>SUBRAIL_MAX_SPEND_USD</code> 硬金额天花板</strong>：每次开卡、活卡续充（<code>recharge_active_card</code>）或订阅直充调用前，在发出请求之前校验金额上限；越界立刻抛出 <code>SPEND_CAP_EXCEEDED</code>。</li>
+      <li><strong>无密钥免注册只读探测</strong>：不配置 <code>SUBRAIL_API_KEY</code> 时，Agent 仍可调用 <code>list_ai_catalog</code>、<code>get_bin_telemetry</code> 与无扣款 <code>run_sandbox_dry_run</code>。</li>
+      <li><strong>响应与 Stderr 正则强制脱敏</strong>：上游故障哪怕误回显认证请求头，<code>redaction.mjs</code> 也会在输出返回给模型前把整串 Secret 抹除。</li>
+    </ul>
+
+    <h2>三、支持容器化与主流 MCP 市场自动校验</h2>
+    <p><code>v1.1.0</code> 仓库根目录同时包含基于 <code>node:22-alpine</code> 非 root 用户的 <code>Dockerfile</code>、<code>glama.json</code>、<code>smithery.yaml</code> 与符合 <code>2025-12-11</code> 规范的 <code>server.json</code>，支持各类自动化 MCP 市场扫描与一键沙箱起服。</p>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <a href="./ai-virtual-card-billing-compatibility-2026.html">← 2026 虚拟卡防拒付矩阵</a> · <a href="https://subrailapi.com/SKILL.md" rel="noopener">查看主站 /SKILL.md →</a>
+    </div>
+  </footer>
+</body>
+</html>

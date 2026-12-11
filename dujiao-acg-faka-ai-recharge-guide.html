@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>独角数卡 (Dujiao-Next / Dujiaoka) &amp; 异次元 (ACG-Faka) 接入 ChatGPT / Claude / Gemini AI 自动代充实战指南</title>
+  <meta name="description" content="深入拆解独角数卡 (Dujiao-Next/Dujiaoka)、异次元发卡 (ACG-Faka)、ZCard、Digiseller 与 Telegram 机器人接入 AI 订阅自动代充与 72h 虚拟卡自动发货的幂等状态机、Cookie-Editor 凭据提取与 $0.00 防扣款架构。" />
+  <link rel="canonical" href="https://subrail-ai.github.io/dujiao-acg-faka-ai-recharge-guide.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="独角数卡 / 异次元发卡接入 AI 自动代充与零水印白标交付架构指南" />
+  <meta property="og:description" content="彻底告别同步脚本超时掉单：HTTP 202 异步核账 + Idempotency-Key + 预检零扣款保卡密 + Cookie-Editor 一键提取。" />
+  <meta property="og:url" content="https://subrail-ai.github.io/dujiao-acg-faka-ai-recharge-guide.html" />
+  <link rel="stylesheet" href="./style.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": "独角数卡 (Dujiao-Next) 与异次元 (ACG-Faka) 接入 AI 自动代充与虚拟卡发卡架构指南",
+        "datePublished": "2026-12-11",
+        "dateModified": "2026-12-11",
+        "author": { "@type": "Organization", "name": "SubRail Open Source", "url": "https://subrailapi.com" },
+        "mainEntityOfPage": "https://subrail-ai.github.io/dujiao-acg-faka-ai-recharge-guide.html",
+        "about": ["Dujiao-Next", "Dujiaoka", "ACG-Faka", "AI Subscription Fulfillment", "ChatGPT Plus Auto Recharge"]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "为什么传统发卡网用同步 HTTP 请求调代充脚本容易出现买家扣款却拿不到货或重复开卡？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "上游充值与开卡通常耗时 3-15 秒，而发卡网回调一旦超过 5 秒断连，客户端重放就可能触发二次扣费。SubRail 强制要求写入请求带 Idempotency-Key，并在不确定结果时返回 HTTP 202 reconciling_uncertain 锁入只读对账，严禁轮换 Key 重试。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "小白买家不懂什么是 sessionToken 或 sessionKey，发给他们链接会不会疯狂问客服？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "零水印白标核销页支持 7 大协议 3 步图文指引与 Cookie-Editor 全量 JSON 数组 / Copy as cURL 万用粘贴识别，并在后台自动裁剪过长 Gemini Cookie 至 256KB 以内；若账号已有生效订阅，预检拦截 $0.00 扣款并原样保留兑换券。"
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="./"><span class="brand-mark">SR</span><span>SubRail Open Source Hub</span></a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="./">总览 Overview</a>
+        <a href="./dujiao-acg-faka-ai-recharge-guide.html" aria-current="page">独角数卡 / 异次元指南</a>
+        <a href="./ai-virtual-card-billing-compatibility-2026.html">2026 虚拟卡防拒付矩阵</a>
+        <a href="./mcp-agent-virtual-card-guide.html">MCP Agent 安全指南</a>
+        <a class="cta-pill" href="https://subrailapi.com/docs" rel="noopener">subrailapi.com ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <span class="eyebrow">STOREFRONT ARCHITECTURE · Dujiao-Next · ACG-Faka · ZCard · Digiseller · Telegram</span>
+      <h1>独角数卡 / 异次元发卡接入 AI 自动代充与零水印交付实战指南</h1>
+      <p class="lead">
+        如果你经营 ChatGPT Plus、Claude Pro、Gemini Pro/Ultra、SuperGrok 或 Cursor 代充店铺，靠手工上号或脆弱的同步扣款脚本迟早遇到三大死穴：<strong>回调超时重复扣钱、买家账号已有会员却误扣货款、小白客户卡在提取 Token 疯狂扯皮</strong>。本文拆解开源网关 <a href="https://github.com/subrail-ai/ai-auto-recharge-faka-plugin"><code>ai-auto-recharge-faka-plugin</code></a> 的工程解法。
+      </p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="https://github.com/subrail-ai/ai-auto-recharge-faka-plugin">查看 GitHub 开源源码 ↗</a>
+        <a class="btn" href="https://subrailapi.com/docs" rel="noopener">查看完整 OpenAPI 3.1 规范</a>
+      </div>
+    </section>
+
+    <h2>一、为什么发卡网直连代充必须是 Fail-Closed 幂等网关？</h2>
+    <p>独角数卡（<code>Dujiaoka</code> / <code>Dujiao-Next</code>）、异次元（<code>ACG-Faka</code>）、<code>ZCard</code> 与彩虹易支付的核心逻辑是「收到支付回调立刻吐卡密」，而 AI 订阅直充与可追充虚拟卡存在 3–15 秒的网络履约窗口。正确的发卡桥接架构只做两步：</p>
+    <ul>
+      <li><strong>第一步（付款瞬间铸券，0 阻塞出码）</strong>：支付回调抵达网关时，校验原始字节 HMAC-SHA256 签名并拒绝过期时间戳后，调用 <code>POST /v1/redemptions</code> 铸造单笔作用域核销凭证（<code>rdm_*</code> + 兑换码），立刻给买家返回免密码零水印兑换链接，彻底把「支付」和「AI 账号核销」解耦。</li>
+      <li><strong>第二步（买家自助填单 + 预检保券）</strong>：买家点开兑换页按引导贴入凭据（或领取 72 小时场景锁虚拟卡），后台先做 Preflight 资格预检。若发现目标账号已有未到期会员，直接拦截返回 <code>balance_deducted_minor = 0</code>，商家余额与买家兑换码完整保留，退单零摩擦。</li>
+    </ul>
+
+    <h2>二、3 分钟启动本地自托管网关（Docker / Node 20+）</h2>
+    <p>网关内置 SQLite 持久化与 5 组预置演练凭证（ChatGPT 直充、Claude 手动提醒、Gemini 超大 Cookie 裁剪、SuperGrok 引导、Cursor 72h 虚拟卡结账套件），无需注册云端账号即可在本地验证完整链路：</p>
+<pre><code>git clone https://github.com/subrail-ai/ai-auto-recharge-faka-plugin.git
+cd ai-auto-recharge-faka-plugin
+
+# 方式 A：Node.js 20+ 一键本地实跑（访问 http://127.0.0.1:8787）
+npm run start:gateway
+
+# 方式 B：Docker Compose（包含持久 SQLite 卷与 Telegram 发卡机器人示例）
+docker compose up -d --build</code></pre>
+
+    <h2>三、支持 7 大协议小白零门槛提取的凭据标准化引擎</h2>
+    <p>针对「小白看不懂 <code>sk-ant-sid</code> 或导出整个浏览器 Cookie JSON 超过 256KB」的真实售后痛点，白标核销页与网关默认开放万用粘贴标准化器：</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>AI 平台协议</th>
+            <th>买家常见原始粘贴物</th>
+            <th>标准化自动清洗结果</th>
+            <th>自动取消续费能力</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>ChatGPT</strong></td>
+            <td><code>sessionToken</code> JSON / Copy as cURL / Cookie-Editor</td>
+            <td>自动剥离无关头信息并补全 JSON 会话体</td>
+            <td>支持自动取消（<code>true</code>）</td>
+          </tr>
+          <tr>
+            <td><strong>Claude Pro / Max</strong></td>
+            <td>Cookie-Editor 全量数组 / <code>sk-ant-sid...</code> / cURL</td>
+            <td>精准提取 <code>sessionKey</code> 令牌，拦截误填 API Key</td>
+            <td>不支持自动取消（页面醒目人工提醒）</td>
+          </tr>
+          <tr>
+            <td><strong>Gemini Pro / Ultra</strong></td>
+            <td>超过 240KB 的全站 Google Cookie-Editor 数组</td>
+            <td>自动剔除非 Google 域名噪声并压缩至 <code>&lt;= 256KB</code></td>
+            <td>支持自动取消（<code>true</code>）</td>
+          </tr>
+          <tr>
+            <td><strong>SuperGrok</strong></td>
+            <td>Cookie-Editor 数组 / <code>sso=...</code> / Copy as cURL</td>
+            <td>提取关键认证 Cookie 并兼容结构化 JSON 数组</td>
+            <td>支持自动取消（<code>true</code>）</td>
+          </tr>
+          <tr>
+            <td><strong>Devin / Nous Hermes</strong></td>
+            <td>Session JSON / <code>nas-session</code> 凭据文本</td>
+            <td>按目标协议规则离线校验字段完整性</td>
+            <td>Devin 需人工 / Hermes 支持自动取消</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>四、跨端发卡网与海外 BOT 集成清单</h2>
+    <p>仓库原生附带可复制的 Webhook 验签模板与独立适配目录：</p>
+    <ul>
+      <li><code>adapters/dujiao-next/</code> &amp; <code>adapters/dujiaoka/</code>：Webhook 签名校验、幂等队列重入与 19 项零密钥对接扩展包说明。</li>
+      <li><code>adapters/digiseller/</code> &amp; <code>adapters/plati/</code>：面向独联体市场（俄语 <code>Русский</code> UI 自动适配）的 XML/JSON 订单凭据下发桥接。</li>
+      <li><code>bots/telegram-shop-bot/</code>：3 分钟部署 Telegram 发卡机器人骨架，对接 <code>/v1/redemptions</code> 出码。</li>
+    </ul>
+
+    <h2>五、上线前必须守住的 4 条安全边界</h2>
+    <details class="faq-item" open>
+      <summary>1. API Key 是否必须全程停留在后端？</summary>
+      <p>是的。任何 <code>sk_live_*</code> 严禁放进前端 JS、小程序源码或买家端 HTML；仅允许向买家发放单笔限次的 <code>rdm_*</code> 核销链接。</p>
+    </details>
+    <details class="faq-item">
+      <summary>2. 收到 HTTP 202 reconciling_uncertain 怎么办？</summary>
+      <p>绝不允许更换 <code>Idempotency-Key</code> 重试下单。网关必须原单锁单轮询 <code>GET /v1/orders/{id}</code> 或等待签名 HMAC Webhook 终态回调，防止重复扣款。</p>
+    </details>
+    <details class="faq-item">
+      <summary>3. 哪些 SKU 能走全自动直充？如何避免上游暂停期间误下单？</summary>
+      <p>上线前务必轮询 <code>GET /v1/catalog</code> 并以 <code>status === "operational"</code> 为唯一准入真值（当前 GPT Plus $18.20、Claude Pro $25.50 等 12 款直充在线，其余 25 款与上游暂停的 X Premium 保持 <code>maintenance</code>）。</p>
+    </details>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <a href="./">← 返回开源文档中心</a> · <a href="./ai-virtual-card-billing-compatibility-2026.html">下一篇：2026 AI 虚拟卡防拒付矩阵 →</a>
+    </div>
+  </footer>
+</body>
+</html>

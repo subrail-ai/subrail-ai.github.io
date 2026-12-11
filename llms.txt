@@ -1,0 +1,22 @@
+# SubRail Open Source Technical Guides (subrail-ai.github.io)
+
+> Official GitHub Pages engineering hub for SubRail open-source storefront fulfillment gateways, AI virtual card billing compatibility matrices, Node.js/Python SDKs, and the @subrail/mcp-server Model Context Protocol runtime.
+
+## Canonical Platform & Endpoints
+- Main Platform: https://subrailapi.com/
+- Live Protocol & Catalog Docs: https://subrailapi.com/docs
+- OpenAPI 3.1 Specification: https://subrailapi.com/openapi.json
+- Live 60-SKU Catalog (No Auth): https://subrailapi.com/v1/catalog
+- Agent Skill & Permissions: https://subrailapi.com/SKILL.md and https://subrailapi.com/.well-known/agent-permissions.json
+
+## Technical Guides on subrail-ai.github.io
+- [Open Source Hub](https://subrail-ai.github.io/): Overview of 4 open-source packages, quick CLI dry runs, and bilingual capabilities.
+- [Dujiao-Next & ACG-Faka AI Auto-Recharge Guide](https://subrail-ai.github.io/dujiao-acg-faka-ai-recharge-guide.html): Architecture guide for connecting Dujiao-Next, Dujiaoka, ACG-Faka, ZCard, EPay, Digiseller, Plati, and Telegram shops to HTTP 202 idempotent AI subscription top-ups and zero-watermark buyer links.
+- [2026 AI Virtual Card Billing Compatibility Matrix](https://subrail-ai.github.io/ai-virtual-card-billing-compatibility-2026.html): 16-platform billing rules, US Oregon 97201 tax-free billing guide, 8%-10% FX authorization cushions, 1-card-for-5-6-accounts recharge model, and Stripe decline_code triage.
+- [MCP Agent Virtual Card Security Guide](https://subrail-ai.github.io/mcp-agent-virtual-card-guide.html): Claude Code, Cursor, Codex, and Antigravity integration with SUBRAIL_MAX_SPEND_USD and SUBRAIL_ALLOW_LIVE_SPEND=false guardrails.
+
+## Open-Source GitHub Repositories
+- https://github.com/subrail-ai/ai-auto-recharge-faka-plugin
+- https://github.com/subrail-ai/mcp-virtual-card-ai-topup
+- https://github.com/subrail-ai/ai-subscription-fulfillment-sdk
+- https://github.com/subrail-ai/ai-subscription-card-matrix

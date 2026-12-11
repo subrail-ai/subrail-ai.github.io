@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 AI 订阅虚拟卡扣费兼容矩阵与 Stripe 拒付码 (decline_code) 排障手册</title>
+  <meta name="description" content="覆盖 Cursor、Windsurf、Midjourney、ChatGPT、Claude、Gemini、Suno 等 16 大 AI 平台虚拟卡扣费兼容性数据集（JSON/CSV/llms.txt）、俄勒冈 97201 免税账单地址规范、+8%~10% 汇率预授权缓冲与 Stripe decline_code 离线诊断 CLI。" />
+  <link rel="canonical" href="https://subrail-ai.github.io/ai-virtual-card-billing-compatibility-2026.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="2026 AI 订阅虚拟卡扣费兼容矩阵 &amp; Stripe decline_code 排障手册" />
+  <meta property="og:description" content="Visa vs Mastercard BIN 选卡逻辑、1 卡稳刷 5-6 号活卡续充摊薄公式、97201 免税账单规范与拒付熔断规则。" />
+  <meta property="og:url" content="https://subrail-ai.github.io/ai-virtual-card-billing-compatibility-2026.html" />
+  <link rel="stylesheet" href="./style.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": "2026 AI 订阅虚拟卡扣费兼容矩阵与 Stripe 拒付码排障手册",
+        "datePublished": "2026-12-11",
+        "dateModified": "2026-12-11",
+        "author": { "@type": "Organization", "name": "SubRail Open Source", "url": "https://subrailapi.com" },
+        "mainEntityOfPage": "https://subrail-ai.github.io/ai-virtual-card-billing-compatibility-2026.html"
+      },
+      {
+        "@type": "Dataset",
+        "name": "2026 AI Subscription Virtual Card Billing Compatibility Matrix",
+        "description": "Structured JSON and CSV dataset covering 16 AI platforms, FX/tax buffers, 3DS rules, and Stripe decline_code troubleshooting.",
+        "license": "https://opensource.org/licenses/MIT",
+        "url": "https://github.com/subrail-ai/ai-subscription-card-matrix",
+        "creator": { "@type": "Organization", "name": "SubRail Open Source", "url": "https://subrailapi.com" }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="./"><span class="brand-mark">SR</span><span>SubRail Open Source Hub</span></a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="./">总览 Overview</a>
+        <a href="./dujiao-acg-faka-ai-recharge-guide.html">独角数卡 / 异次元指南</a>
+        <a href="./ai-virtual-card-billing-compatibility-2026.html" aria-current="page">2026 虚拟卡防拒付矩阵</a>
+        <a href="./mcp-agent-virtual-card-guide.html">MCP Agent 安全指南</a>
+        <a class="cta-pill" href="https://subrailapi.com/docs" rel="noopener">subrailapi.com ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <span class="eyebrow">OPEN BILLING DATASET · Cursor · Midjourney · Claude · ChatGPT · Windsurf · Stripe Diagnostics</span>
+      <h1>2026 AI 订阅虚拟卡扣费兼容矩阵与 Stripe 拒付码排障手册</h1>
+      <p class="lead">
+        AI 订阅号商在发虚拟卡时 80% 的损失不是因为没充钱，而是用错了 BIN、账单邮编带消费税导致 $20.00 卡内余额付不了 $21.65 含税账单，或同一张卡连续触发 <code>do_not_honor</code> 被上游连坐拉黑。开源仓 <a href="https://github.com/subrail-ai/ai-subscription-card-matrix"><code>ai-subscription-card-matrix</code></a> 提供结构化 JSON/CSV 数据与离线诊治 CLI。
+      </p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="https://github.com/subrail-ai/ai-subscription-card-matrix">获取 JSON/CSV 数据集 &amp; CLI ↗</a>
+        <a class="btn" href="https://subrailapi.com/v1/telemetry/bins" rel="noopener">查看脱敏公开 BIN 遥测接口</a>
+      </div>
+    </section>
+
+    <h2>一、一行命令离线诊断 Stripe 拒付码 &amp; 算清汇率/税费缓冲</h2>
+<pre><code># 诊断 Stripe decline_code（支持 insufficient_funds, do_not_honor, authentication_required 等）
+npx -y github:subrail-ai/ai-subscription-card-matrix do_not_honor
+
+# 计算真实需要预占的卡额度（包含 +8%~10% 跨币种结算与预授权缓冲）
+npx -y github:subrail-ai/ai-subscription-card-matrix buffer --service cursor_pro_business --face 20</code></pre>
+
+    <h2>二、双模式发卡策略：1 卡稳刷 5–6 号 vs 72h 一次性锁卡</h2>
+    <div class="grid-2">
+      <div class="card">
+        <span class="tag tag-ok">PRO WORKFLOW · 活卡续充摊薄</span>
+        <h3>1 张活卡稳刷 5–6 个同类号（免二笔开卡费）</h3>
+        <p>标准 Live 开卡费 $2.60 起（8 档累计入金 SVIP 最低降至 $1.10/张）。调用 <code>POST /v1/cards/{id}/recharge</code> 可对已有活卡追充（单次 $5.00–$500.00，卡片累计上限 $2,000.00），<strong>不再收第二笔开卡费</strong>，5–6 个同平台小号均摊下来每号固定开卡成本仅约 ¥3–¥5。</p>
+      </div>
+      <div class="card">
+        <span class="tag">WHITE-LABEL · 买家自提防损</span>
+        <h3>72h 一次性场景锁卡（防跨平台滥用）</h3>
+        <p>直接通过 <code>POST /v1/redemptions</code> 发给终端买家的虚拟卡，必须开启单商户场景锁（如锁定 <code>cursor.com</code> 或 <code>midjourney.com</code>）+ 硬上限。72 小时后自动清退 PAN/CVV 并回收卡内未花余款到商户可用余额，防止次月续费或买家拿去绑其他平台产生额外消费。</p>
+      </div>
+    </div>
+
+    <h2>三、常见拒付原因与美区免税州账单标准</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>拒付现象 / Decline Code</th>
+            <th>真实工程根因</th>
+            <th>推荐工程处置方案</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>insufficient_funds</code>（卡面 $20 却扣不过 $20 套餐）</td>
+            <td>未设置美区免税邮编被 Stripe 额外加收 6%–10% 州税，或发卡行预授权占用 1%–3% 外币转换缓冲</td>
+            <td>核销页统一指导使用免税州地址（例如 Oregon <code>1200 SW Morrison St, Portland, OR 97201, US</code>）并叠加 +8%–10% 汇率缓冲</td>
+          </tr>
+          <tr>
+            <td><code>authentication_required</code></td>
+            <td>部分 SaaS / API 计费强制要求 3DS2 OTP 验证</td>
+            <td>接入 Webhook 监听 <code>card.3ds_otp</code> 快车道事件，15 秒内将验证码推送给操作员或核销页</td>
+          </tr>
+          <tr>
+            <td><code>do_not_honor</code> / <code>generic_decline</code></td>
+            <td>卡头近 30 天内在该商户连续触发拒付，或 IP 与账单国家严重偏离</td>
+            <td>使用 30 天 Wilson 下界通过率实时路由优选 BIN；单卡累计 5 次拒付自动销毁止损，避免触发商户级黑名单连坐</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>四、为什么开局建议重点推 Claude &amp; Cursor？</h2>
+    <p>根据公开频道目录测算：ChatGPT Plus、Cursor 属于高频标准化引流款，而 <strong>Claude Pro / Max 5x / Max 20x</strong> 因为海外实体卡与账号风控门槛较高，在中文与俄语发卡市场长期存在可观的正向溢价空间；配合 <strong>BEP20 / TRC20 永久 0% 充值手续费</strong> 与 1 卡多刷活卡续充，中小号商能把隐性损耗压到最低。</p>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <a href="./dujiao-acg-faka-ai-recharge-guide.html">← 独角数卡 / 异次元指南</a> · <a href="./mcp-agent-virtual-card-guide.html">下一篇：MCP Agent 安全指南 →</a>
+    </div>
+  </footer>
+</body>
+</html>

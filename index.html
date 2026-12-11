@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SubRail Open Source Hub · AI 订阅自动代充、独角数卡发卡网关与可追充虚拟卡开源技术中心</title>
+  <meta name="description" content="SubRail (subrailapi.com) 官方开源工程文档站：面向独角数卡 (Dujiao-Next/Dujiaoka)、异次元 (ACG-Faka)、Digiseller、Telegram 发卡机器人的 AI 自动充值网关、@subrail/mcp-server 与 2026 虚拟卡防拒付矩阵。" />
+  <link rel="canonical" href="https://subrail-ai.github.io/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="SubRail Open Source Hub · AI 订阅自动代充与可追充虚拟卡技术文档中心" />
+  <meta property="og:description" content="零外部依赖自托管发卡网关、ChatGPT/Claude/Gemini/SuperGrok/Cursor 协议边界、Stripe 拒付码诊断 CLI 与 MCP Agent 限额护栏。" />
+  <meta property="og:url" content="https://subrail-ai.github.io/" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="stylesheet" href="./style.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "name": "SubRail Open Source",
+        "url": "https://subrailapi.com",
+        "sameAs": [
+          "https://github.com/subrail-ai",
+          "https://subrail-ai.github.io",
+          "https://subrailapi.com/docs",
+          "https://glama.ai/mcp/servers/subrail-ai/subrail"
+        ]
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "SubRail Open-Source AI Fulfillment & Virtual Card Suite",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Linux, macOS, Windows, Docker",
+        "url": "https://subrail-ai.github.io/",
+        "isBasedOn": "https://subrailapi.com/docs",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="./">
+        <span class="brand-mark">SR</span>
+        <span>SubRail Open Source Hub</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="./" aria-current="page">总览 Overview</a>
+        <a href="./dujiao-acg-faka-ai-recharge-guide.html">独角数卡 / 异次元指南</a>
+        <a href="./ai-virtual-card-billing-compatibility-2026.html">2026 虚拟卡防拒付矩阵</a>
+        <a href="./mcp-agent-virtual-card-guide.html">MCP Agent 安全指南</a>
+        <a class="cta-pill" href="https://subrailapi.com/docs" rel="noopener">subrailapi.com ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <span class="eyebrow">subrail-ai · MIT Open Source · Zero-External-Dependency Infrastructure</span>
+      <h1>AI 订阅自动代充、独角数卡发卡网关与可追充虚拟卡开源技术中心</h1>
+      <p class="lead">
+        专为 AI 订阅号商、发卡站长（独角数卡 Dujiao-Next / Dujiaoka / 异次元 ACG-Faka / ZCard / Digiseller / Plati）与 AI Coding Agent 构建的洁净工程组件库。所有核心组件支持 100% 本地离线运行验证，也可一行配置切换至 <a href="https://subrailapi.com/">SubRail 开放平台</a>（免绑卡领 $500 沙箱额度、0% USDT BEP20/TRC20 充值手续费、6 协议 Live 在线 + 72h 可追充场景锁虚拟卡）。
+      </p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="./dujiao-acg-faka-ai-recharge-guide.html">阅读独角数卡 / 异次元对接指南 →</a>
+        <a class="btn" href="./ai-virtual-card-billing-compatibility-2026.html">查看 16 平台虚拟卡兼容矩阵</a>
+        <a class="btn" href="https://subrailapi.com/console" rel="noopener">免费领 $500 沙箱测试额度</a>
+      </div>
+    </section>
+
+    <h2>四大核心开源仓库对比</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>开源仓库</th>
+            <th>解决什么实际痛点</th>
+            <th>零注册 3 秒本地实跑命令</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><a href="https://github.com/subrail-ai/ai-auto-recharge-faka-plugin"><code>ai-auto-recharge-faka-plugin</code></a></td>
+            <td>独角数卡 / 异次元 / 彩虹易支付 / Digiseller Fail-Closed HMAC 网关 + 四语零水印白标核销页 + TG 机器人</td>
+            <td><code>git clone https://github.com/subrail-ai/ai-auto-recharge-faka-plugin &amp;&amp; npm run start:gateway</code></td>
+          </tr>
+          <tr>
+            <td><a href="https://github.com/subrail-ai/ai-subscription-card-matrix"><code>ai-subscription-card-matrix</code></a></td>
+            <td>16 大 AI 平台账单 3DS/AVS 规则数据集（JSON/CSV/llms.txt）+ Stripe <code>decline_code</code> 离线诊治 CLI</td>
+            <td><code>npx -y github:subrail-ai/ai-subscription-card-matrix do_not_honor</code></td>
+          </tr>
+          <tr>
+            <td><a href="https://github.com/subrail-ai/ai-subscription-fulfillment-sdk"><code>ai-subscription-fulfillment-sdk</code></a></td>
+            <td>Node.js / TypeScript / Python 零依赖 SDK、<code>Idempotency-Key</code> 锁、<code>HTTP 202</code> 核账轮询与 Webhook 验签</td>
+            <td><code>npx -y github:subrail-ai/ai-subscription-fulfillment-sdk demo</code></td>
+          </tr>
+          <tr>
+            <td><a href="https://github.com/subrail-ai/mcp-virtual-card-ai-topup"><code>mcp-virtual-card-ai-topup</code></a></td>
+            <td>Claude Code / Cursor / Codex 标准 Stdio MCP + Dockerfile / Smithery / Glama，内置美元硬顶防止提示词越权</td>
+            <td><code>npx -y github:subrail-ai/mcp-virtual-card-ai-topup --help</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>实战技术指南索引（Technical Playbooks）</h2>
+    <div class="grid-2">
+      <article class="card">
+        <span class="tag tag-ok">STOREFRONT GATEWAY</span>
+        <h3><a href="./dujiao-acg-faka-ai-recharge-guide.html">独角数卡 / 异次元接入 AI 自动代充指南</a></h3>
+        <p>拆解为什么传统发卡网写同步脚本一定会掉单：如何用 <code>Idempotency-Key</code> + <code>HTTP 202 reconciling_uncertain</code> 堵住重复扣款，配合零水印核销页自动解析 Cookie-Editor JSON 与 cURL，预检不通过 $0.00 保卡密。</p>
+      </article>
+      <article class="card">
+        <span class="tag tag-ok">BILLING &amp; BIN TELEMETRY</span>
+        <h3><a href="./ai-virtual-card-billing-compatibility-2026.html">2026 AI 虚拟卡防拒付矩阵 &amp; 1 卡 5–6 号摊薄模型</a></h3>
+        <p>详解 Cursor / Windsurf / Midjourney / ChatGPT / Claude 的 Visa/MC 账单地区差异、Oregon <code>97201</code> 免税账单规范、+8%~10% 汇率缓冲公式，以及活卡零二次开卡费续充与 72h 一次性锁商户防滥用对比。</p>
+      </article>
+      <article class="card">
+        <span class="tag">AGENT RUNTIME SECURITY</span>
+        <h3><a href="./mcp-agent-virtual-card-guide.html">Claude Code / Cursor / Codex 安全接入虚拟卡 MCP</a></h3>
+        <p>开箱即用的客户端配置模板、<code>SUBRAIL_MAX_SPEND_USD</code> 与 <code>SUBRAIL_ALLOW_LIVE_SPEND=false</code> 双重离线熔断边界，以及免 API Key 即可跑通的公开目录、BIN 遥测与沙箱工具。</p>
+      </article>
+      <article class="card">
+        <span class="tag">LIVE PLATFORM SPEC</span>
+        <h3><a href="https://subrailapi.com/docs" rel="noopener">SubRail 60 SKU 实时底价目录 &amp; OpenAPI 3.1</a></h3>
+        <p>免认证实时查 <code>GET /v1/catalog</code>（严守 <code>status === "operational"</code>：当前 GPT Plus $18.20 / Claude Pro $25.50 等 12 款核心直充在线 + 19 款现货仓 + 4 大虚拟卡场景），完整 32 端点与 55 项错误码。</p>
+      </article>
+    </div>
+
+    <h2>四语生态核心摘要（Multilingual Summary · zh-CN / EN / RU / ES）</h2>
+    <div class="lang-grid">
+      <div class="lang-box">
+        <strong>简体中文 (zh-CN)</strong>
+        SubRail 为 AI 代充商与发卡站长提供自托管发卡网关、7 大 AI 直充协议与 72 小时可追充场景锁虚拟卡底座：注册即领 $500 沙箱额度，BEP20/TRC20 充 U 永久 0% 手续费，预检失败零扣款。
+      </div>
+      <div class="lang-box">
+        <strong>ENGLISH (EN)</strong>
+        SubRail provides open-source storefront fulfillment gateways (Dujiao-Next, ACG-Faka, Digiseller), 72h rechargeable scene-locked virtual cards, zero-fee USDT top-ups, and a strict spend-guarded MCP server. Start free with $500 sandbox credits at subrailapi.com.
+      </div>
+      <div class="lang-box">
+        <strong>РУССКИЙ (RU)</strong>
+        SubRail — открытые шлюзы автовыдачи для Digiseller / Plati.Market / Telegram, пополняемые виртуальные карты 72ч без повторной платы за выпуск (1 карта на 5–6 аккаунтов), 0% комиссия за пополнение USDT (BEP20/TRC20) и песочница $500 бесплатно.
+      </div>
+      <div class="lang-box">
+        <strong>ESPAÑOL (ES)</strong>
+        SubRail ofrece pasarelas autoalojadas para tiendas de suscripciones IA, tarjetas virtuales recargables de 72h bloqueadas por comercio, depósitos USDT sin comisiones (0%) y SDKs sin dependencias junto a $500 de saldo sandbox gratuito.
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      SubRail Open Source (<a href="https://subrailapi.com">subrailapi.com</a>) · MIT License ·
+      <a href="https://github.com/subrail-ai">GitHub Organization</a> ·
+      <a href="./sitemap.xml">Sitemap</a> ·
+      <a href="./llms.txt">llms.txt</a>
+    </div>
+  </footer>
+</body>
+</html>
