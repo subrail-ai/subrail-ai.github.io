@@ -28,7 +28,7 @@
         "@type": "TechArticle",
         "headline": "2026 AI 订阅虚拟卡扣费兼容矩阵与 Stripe 拒付码排障手册",
         "datePublished": "2026-12-11",
-        "dateModified": "2026-12-11",
+        "dateModified": "2026-12-15",
         "author": { "@type": "Organization", "name": "SubRail Open Source", "url": "https://subrailapi.com" },
         "mainEntityOfPage": "https://subrail-ai.github.io/ai-virtual-card-billing-compatibility-2026.html"
       },
@@ -79,17 +79,17 @@ npx -y @subrail/ai-subscription-card-matrix do_not_honor
 # 计算真实需要预占的卡额度（包含 +8%~10% 跨币种结算与预授权缓冲）
 npx -y @subrail/ai-subscription-card-matrix buffer --service cursor_pro_business --face 20</code></pre>
 
-    <h2>二、双模式发卡策略：1 卡稳刷 5–6 号 vs 72h 一次性锁卡</h2>
+    <h2>二、双模式发卡策略：1 卡稳刷 5–6 号 vs 买家单商户专用卡</h2>
     <div class="grid-2">
       <div class="card">
         <span class="tag tag-ok">PRO WORKFLOW · 活卡续充摊薄</span>
         <h3>1 张活卡稳刷 5–6 个同类号（免二笔开卡费）</h3>
-        <p>标准 Live 开卡费 $2.60 起（8 档累计入金 SVIP 最低降至 $1.10/张）。调用 <code>POST /v1/cards/{id}/recharge</code> 可对已有活卡追充（单次 $5.00–$500.00，卡片累计上限 $2,000.00），<strong>不再收第二笔开卡费</strong>，5–6 个同平台小号均摊下来每号固定开卡成本仅约 ¥3–¥5。</p>
+        <p>标准 Live 开卡费 $2.60 起（累计入金阶梯最低降至 $1.10/张）。调用 <code>POST /v1/cards/{id}/recharge</code> 可对已有活卡追充（单次 $5.00–$500.00，卡片累计上限 $2,000.00），<strong>不再收第二笔开卡费</strong>，5–6 个同平台小号均摊下来每号固定开卡成本仅约 $0.22–$0.52。</p>
       </div>
       <div class="card">
         <span class="tag">WHITE-LABEL · 买家自提防损</span>
-        <h3>72h 一次性场景锁卡（防跨平台滥用）</h3>
-        <p>直接通过 <code>POST /v1/redemptions</code> 发给终端买家的虚拟卡，必须开启单商户场景锁（如锁定 <code>cursor.com</code> 或 <code>midjourney.com</code>）+ 硬上限。72 小时后自动清退 PAN/CVV 并回收卡内未花余款到商户可用余额，防止次月续费或买家拿去绑其他平台产生额外消费。</p>
+        <h3>单商户锁定专用卡（用完随时一键关卡退余款）</h3>
+        <p>直接通过 <code>POST /v1/redemptions</code> 发给终端买家的虚拟卡，支持开启单商户锁（如锁定 <code>cursor.com</code> 或 <code>midjourney.com</code>）+ 硬限额，防止买家拿去绑其他平台乱消费；商家随时可以一键冻结或关闭卡片，卡里没花完的钱立刻原路退回商家可用余额。</p>
       </div>
     </div>
 

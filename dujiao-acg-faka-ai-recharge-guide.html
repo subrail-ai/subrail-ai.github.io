@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>独角数卡 (Dujiao-Next / Dujiaoka) &amp; 异次元 (ACG-Faka) 接入 ChatGPT / Claude / Gemini AI 自动代充实战指南</title>
-  <meta name="description" content="深入拆解独角数卡 (Dujiao-Next/Dujiaoka)、异次元发卡 (ACG-Faka)、ZCard、Digiseller 与 Telegram 机器人接入 AI 订阅自动代充与 72h 虚拟卡自动发货的幂等状态机、Cookie-Editor 凭据提取与 $0.00 防扣款架构。" />
+  <meta name="description" content="深入拆解独角数卡 (Dujiao-Next/Dujiaoka)、异次元发卡 (ACG-Faka)、ZCard、Digiseller 与 Telegram 机器人接入 AI 订阅自动代充与单商户虚拟卡自动发货的防重扣状态机、Cookie-Editor 凭据提取与 $0.00 预检拦截。" />
   <link rel="canonical" href="https://subrail-ai.github.io/dujiao-acg-faka-ai-recharge-guide.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="独角数卡 / 异次元发卡接入 AI 自动代充与零水印白标交付架构指南" />
@@ -28,7 +28,7 @@
         "@type": "TechArticle",
         "headline": "独角数卡 (Dujiao-Next) 与异次元 (ACG-Faka) 接入 AI 自动代充与虚拟卡发卡架构指南",
         "datePublished": "2026-12-11",
-        "dateModified": "2026-12-11",
+        "dateModified": "2026-12-15",
         "author": { "@type": "Organization", "name": "SubRail Open Source", "url": "https://subrailapi.com" },
         "mainEntityOfPage": "https://subrail-ai.github.io/dujiao-acg-faka-ai-recharge-guide.html",
         "about": ["Dujiao-Next", "Dujiaoka", "ACG-Faka", "AI Subscription Fulfillment", "ChatGPT Plus Auto Recharge"]
@@ -81,7 +81,7 @@
       </p>
       <div class="btn-row">
         <a class="btn btn-primary" href="https://github.com/subrail-ai/ai-auto-recharge-faka-plugin">查看 GitHub 开源源码 ↗</a>
-        <a class="btn" href="https://subrailapi.com/login?utm_source=github_pages" rel="noopener">免费领 $500 沙箱 Key ↗</a>
+        <a class="btn" href="https://subrailapi.com/login?utm_source=github_pages" rel="noopener">免费开通测试 Key ↗</a>
         <a class="btn" href="https://subrailapi.com/docs?utm_source=github_pages" rel="noopener">查看完整 OpenAPI 3.1 规范</a>
       </div>
     </section>
@@ -90,11 +90,11 @@
     <p>独角数卡（<code>Dujiaoka</code> / <code>Dujiao-Next</code>）、异次元（<code>ACG-Faka</code>）、<code>ZCard</code> 与彩虹易支付的核心逻辑是「收到支付回调立刻吐卡密」，而 AI 订阅直充与可追充虚拟卡存在 3–15 秒的网络履约窗口。正确的发卡桥接架构只做两步：</p>
     <ul>
       <li><strong>第一步（付款瞬间铸券，0 阻塞出码）</strong>：支付回调抵达网关时，校验原始字节 HMAC-SHA256 签名并拒绝过期时间戳后，调用 <code>POST /v1/redemptions</code> 铸造单笔作用域核销凭证（<code>rdm_*</code> + 兑换码），立刻给买家返回免密码零水印兑换链接，彻底把「支付」和「AI 账号核销」解耦。</li>
-      <li><strong>第二步（买家自助填单 + 预检保券）</strong>：买家点开兑换页按引导贴入凭据（或领取 72 小时场景锁虚拟卡），后台先做 Preflight 资格预检。若发现目标账号已有未到期会员，直接拦截返回 <code>balance_deducted_minor = 0</code>，商家余额与买家兑换码完整保留，退单零摩擦。</li>
+      <li><strong>第二步（买家自助填单 + 预检保券）</strong>：买家点开兑换页按引导贴入凭据（或领取单商户锁定虚拟卡，用完随时关卡退余额），后台先做 Preflight 资格预检。若发现目标账号已有未到期会员，直接拦截返回 <code>balance_deducted_minor = 0</code>，商家余额与买家兑换码完整保留，退单零摩擦。</li>
     </ul>
 
     <h2>二、3 分钟启动本地自托管网关（Docker / Node 20+）</h2>
-    <p>网关内置 SQLite 持久化与 5 组预置演练凭证（ChatGPT 直充、Claude 手动提醒、Gemini 超大 Cookie 裁剪、SuperGrok 引导、Cursor 72h 虚拟卡结账套件），无需注册云端账号即可在本地验证完整链路：</p>
+    <p>网关内置 SQLite 持久化与 5 组预置演练凭证（ChatGPT 直充、Claude 手动提醒、Gemini 超大 Cookie 裁剪、SuperGrok 引导、Cursor 虚拟卡结账套件），无需注册云端账号即可在本地验证完整链路：</p>
 <pre><code>git clone https://github.com/subrail-ai/ai-auto-recharge-faka-plugin.git
 cd ai-auto-recharge-faka-plugin
 
